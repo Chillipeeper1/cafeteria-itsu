@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Barra · Cafetería ITSU</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="pagina-personal">
+  <header class="barra">
+    <a class="marca" href="index.html">
+      <span class="marca-logo" data-icono="taza"></span>
+      <span><b>Barra</b><small>Cafetería ITSU · <span id="reloj"></span></small></span>
+    </a>
+    <nav class="nav-personal" aria-label="Personal">
+      <a href="index.html">Alumno</a>
+      <a href="barista.html" class="activo" aria-current="page">Barista</a>
+      <a href="pantalla.html">Pantalla</a>
+      <a href="admin.html">Admin</a>
+    </nav>
+  </header>
+
+  <main class="contenedor" style="max-width:1320px">
+    <div class="resumen-barista">
+      <div class="metrica"><b id="m-cola">0</b><span>en cola</span></div>
+      <div class="metrica"><b id="m-prep">0</b><span>preparando</span></div>
+      <div class="metrica"><b id="m-listos">0</b><span>por recoger</span></div>
+      <div class="metrica"><b id="m-hoy">0</b><span>entregados hoy</span></div>
+      <div class="acciones">
+        <button class="btn suave chico" id="sonido"></button>
+        <button class="btn suave chico" id="ejemplos">Simular pedidos</button>
+      </div>
+    </div>
+
+    <div class="aviso rojo oculto" id="aviso-cerrado">La cafetería aparece como cerrada para los alumnos. Ábrela desde Admin → Ajustes.</div>
+
+    <div class="tablero" id="tablero"></div>
+
+    <details class="entregados">
+      <summary>Entregados y cancelados hoy (<span id="n-entregados">0</span>)</summary>
+      <div style="overflow:auto;margin-top:10px">
+        <table class="tabla">
+          <thead><tr><th>Turno</th><th>Alumno</th><th>Pedido</th><th>Total</th><th>Pedido a las</th><th>Estado</th></tr></thead>
+          <tbody id="tabla-entregados"></tbody>
+        </table>
+      </div>
+    </details>
+    <div style="height:48px"></div>
+  </main>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/barista.js"></script>
+</body>
+</html>

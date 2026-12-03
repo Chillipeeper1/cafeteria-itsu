@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pruebas · Cafetería ITSU</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <style>
+    body { padding: 32px clamp(16px, 4vw, 40px); }
+    h1 { margin-bottom: 6px; }
+    .ok { color: #46603d; } .mal { color: var(--rojo); }
+    li { margin: 4px 0; font-family: ui-monospace, Menlo, monospace; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <h1>Pruebas de la lógica</h1>
+  <p>Corren sobre <code>js/store.js</code>. Tus datos se respaldan antes y se restauran al terminar.</p>
+  <h2 id="resultado" style="font-size:1.3rem;margin:18px 0 8px"></h2>
+  <ul id="lista"></ul>
+
+  <script src="js/store.js"></script>
+  <script>
+    const resultados = [];
+    function prueba(nombre, fn) {
+      try { fn(); resultados.push([true, nombre]); }
+      catch (e) { resultados.push([false, nombre + ' → ' + e.message]); }
+    }
+    function igual(a, b, msg) { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error((msg || '') + ` esperaba ${JSON.stringify(b)}, obtuve ${JSON.stringify(a)}`); }
+    function verdad(x, msg) { if (!x) throw new Error(msg || 'esperaba verdadero'); }
+    function lanza(fn, msg) { try { fn(); } catch (e) { return; } throw new Error(msg || 'esperaba un error'); }
+
+    // Respaldo de los datos reales.
+    const respaldo = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith('itsu-cafe:')) respaldo[k] = localStorage.getItem(k); }
+
+    const linea = (id, sel = {}, cantidad = 1) => {
+      const p = Store.producto(id);
+      return { productoId: id, nombre: p.nombre, img: p.img, seleccion: sel, detalles: Store.descripcionSeleccion(p, sel), notas: '', cantidad, precioUnitario: Store.precioUnitario(p, sel) };
+    };
+    const alumno = { nombre: 'Prueba QA', control: '21040001' };
+    const pago = { metodo: 'tarjeta', ultimos4: '4242', referencia: 'TEST' };
+
+    try {
+      Store._reiniciarTodo();
+
+      prueba('El menú inicial tiene 17 productos en 3 categorías', () => {
+        igual(Store.productos().length, 17);
+        igual(new Set(Store.productos().map(p => p.categoria)).size, 3);
+      });
+
+      prueba('Precio con opciones: latte grande con leche de avena = 42 + 14 + 8', () => {
+        igual(Store.precioUnitario(Store.producto('latte'), { tamano: 'gd', leche: 'avena', shot: 'no' }), 64);
+      });
+
+      prueba('Opciones que el producto no admite no cambian el precio', () => {
+        igual(Store.precioUnitario(Store.producto('croissant'), { tamano: 'gd' }), 30);
+      });
+
+      prueba('Crear pedido asigna turno 1, estado en cola y total correcto', () => {
+        const p = Store.crearPedido({ alumno, lineas: [linea('americano', { tamano: 'md', shot: 'no' }, 2), linea('brownie')], pago });
+        igual(p.turno, 1);
+        igual(p.estado, 'en_cola');
+        igual(p.total, (30 + 8) * 2 + 32);
+      });
+
+      prueba('Los turnos son consecutivos', () => {
+        const p = Store.crearPedido({ alumno, lineas: [linea('espresso')], pago });
+        igual(p.turno, 2);
+        igual(Store.formatoTurno(p.turno), '002');
+      });
+
+      prueba('El flujo avanza en cola → preparando → listo → entregado y se detiene', () => {
+        const id = Store.estado.pedidos[0].id;
+        igual(Store.avanzar(id).estado, 'preparando');
+        igual(Store.avanzar(id).estado, 'listo');
+        igual(Store.avanzar(id).estado, 'entregado');
+        igual(Store.avanzar(id).estado, 'entregado');
+        igual(Store.pedido(id).historial.map(h => h.estado), ['en_cola', 'preparando', 'listo', 'entregado']);
+      });
+
+      prueba('Espera estimada = posición en la cola × minutos por pedido', () => {
+        Store.guardarAjustes({ minutosPorPedido: 4 });
+        const p3 = Store.crearPedido({ alumno, lineas: [linea('chai')], pago });
+        // Activos: pedido 2 y pedido 3 → el 3 está en la posición 2.
+        igual(Store.esperaEstimada(p3.id), 8);
+        igual(Store.esperaEstimada(), 8);
+      });
+
+      prueba('No se puede pedir con el carrito vacío', () => {
+        lanza(() => Store.crearPedido({ alumno, lineas: [], pago }));
+      });
+
+      prueba('No se puede pedir con la cafetería cerrada', () => {
+        Store.guardarAjustes({ abierto: false });
+        lanza(() => Store.crearPedido({ alumno, lineas: [linea('latte')], pago }));
+        Store.guardarAjustes({ abierto: true });
+      });
+
+      prueba('Cambio de requisito: agregar un producto nuevo no afecta pedidos existentes', () => {
+        const antes = JSON.stringify(Store.estado.pedidos);
+        Store.guardarProducto({ id: Store.nuevoIdProducto('Café de olla'), nombre: 'Café de olla', categoria: 'calientes', precio: 28, img: 'img/productos/americano.jpg', desc: '', opciones: ['tamano'], disponible: true });
+        verdad(Store.producto('cafe-de-olla'), 'el id se genera sin acentos');
+        igual(JSON.stringify(Store.estado.pedidos), antes);
+      });
+
+      prueba('Cambiar el precio no modifica el total de pedidos ya pagados', () => {
+        const p = Store.estado.pedidos[1];
+        const total = p.total;
+        Store.guardarProducto(Object.assign({}, Store.producto('espresso'), { precio: 99 }));
+        igual(Store.pedido(p.id).total, total);
+      });
+
+      prueba('IDs de producto únicos aunque el nombre se repita', () => {
+        igual(Store.nuevoIdProducto('Café de olla'), 'cafe-de-olla-2');
+      });
+
+      prueba('Borrar pedidos reinicia el contador de turnos', () => {
+        Store.borrarPedidos();
+        igual(Store.estado.pedidos.length, 0);
+        igual(Store.crearPedido({ alumno, lineas: [linea('latte')], pago }).turno, 1);
+      });
+
+      prueba('Los datos se guardan en localStorage (persisten al recargar)', () => {
+        const crudo = JSON.parse(localStorage.getItem('itsu-cafe:v1'));
+        igual(crudo.pedidos.length, 1);
+      });
+    } finally {
+      // Restaurar los datos reales.
+      Object.keys(localStorage).filter(k => k.startsWith('itsu-cafe:')).forEach(k => localStorage.removeItem(k));
+      Object.entries(respaldo).forEach(([k, v]) => localStorage.setItem(k, v));
+    }
+
+    const ok = resultados.filter(r => r[0]).length;
+    document.getElementById('resultado').innerHTML = `<span class="${ok === resultados.length ? 'ok' : 'mal'}">${ok} de ${resultados.length} pruebas pasaron</span>`;
+    document.getElementById('lista').innerHTML = resultados.map(([b, n]) => `<li class="${b ? 'ok' : 'mal'}">${b ? '✔' : '✘'} ${n}</li>`).join('');
+    document.title = (ok === resultados.length ? 'OK ' : 'FALLA ') + ok + '/' + resultados.length;
+  </script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cafetería ITSU · Pide tu café</title>
+  <meta name="description" content="Prototipo: pide tu café desde el salón, paga en línea y recoge con tu turno.">
+  <meta name="theme-color" content="#f7f1e8">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="barra">
+    <a class="marca" href="#menu" aria-label="Cafetería ITSU, inicio">
+      <span class="marca-logo" data-icono="taza"></span>
+      <span><b>Cafetería ITSU</b><small>Pide, paga y recoge con tu turno</small></span>
+    </a>
+    <span class="pastilla" id="estado-cafeteria">Abierto</span>
+    <a class="btn-icono" href="#mis-turnos" title="Mis turnos" aria-label="Mis turnos" data-icono="ticket"></a>
+    <button class="btn-icono" id="abrir-carrito" title="Tu pedido" aria-label="Abrir tu pedido">
+      <span data-icono="bolsa"></span>
+      <span class="contador-bolsa oculto" id="contador">0</span>
+    </button>
+  </header>
+
+  <main class="contenedor">
+    <!-- Vista: menú -->
+    <section id="vista-menu" class="vista-app">
+      <div class="heroe" style="background-image:url('img/ambiente/hero.jpg')">
+        <div class="heroe-texto">
+          <p class="chico" id="saludo">Buenos días</p>
+          <h1>Tu café, <em>sin hacer fila</em>.</h1>
+          <p>Elige desde el salón, paga en línea y te avisamos cuando tu turno esté listo.</p>
+          <div class="pasos">
+            <span><i>1</i> Elige</span>
+            <span><i>2</i> Paga</span>
+            <span><i>3</i> Recoge con tu turno</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="aviso rojo oculto" id="aviso-cerrado">
+        <span data-icono="reloj"></span>
+        <span>La cafetería está cerrada en este momento. Puedes ver el menú, pero no hacer pedidos.</span>
+      </div>
+
+      <nav class="filtros" aria-label="Categorías" id="filtros"></nav>
+      <div id="menu"></div>
+    </section>
+
+    <!-- Vista: pago -->
+    <section id="vista-pago" class="vista-app vista oculto" aria-labelledby="titulo-pago">
+      <button class="volver" data-ir="menu"><span data-icono="atras"></span> Seguir pidiendo</button>
+      <div class="pago">
+        <form class="caja" id="form-pago" novalidate>
+          <h2 id="titulo-pago">Datos y pago</h2>
+          <p class="sub">Tu nombre aparecerá en la pantalla cuando tu pedido esté listo.</p>
+
+          <label class="campo" id="c-nombre">
+            <span>Nombre</span>
+            <input type="text" name="nombre" autocomplete="given-name" placeholder="¿Cómo te llamamos?" maxlength="40">
+            <span class="msg">Escribe tu nombre.</span>
+          </label>
+          <label class="campo" id="c-control">
+            <span>Número de control</span>
+            <input type="text" name="control" inputmode="numeric" placeholder="8 dígitos" maxlength="8">
+            <span class="msg">El número de control tiene 8 dígitos.</span>
+          </label>
+
+          <div class="separador"></div>
+
+          <div class="cabeza-lista" style="margin-bottom:10px">
+            <h2 style="font-size:1.2rem">Pago con tarjeta</h2>
+            <span class="etiqueta-demo"><span data-icono="candado"></span> Modo demostración</span>
+          </div>
+          <div class="aviso">
+            <span>Prototipo escolar: no se realiza ningún cobro. No escribas datos de una tarjeta real; usa la de prueba.</span>
+          </div>
+
+          <div class="tarjeta-demo" aria-hidden="true">
+            <div class="chip-oro"></div>
+            <div class="num" id="vista-num">•••• •••• •••• ••••</div>
+            <div class="td-pie"><span id="vista-titular">Tu nombre</span><span id="vista-vence">MM/AA</span></div>
+          </div>
+
+          <label class="campo" id="c-tarjeta">
+            <span>Número de tarjeta</span>
+            <input type="text" name="tarjeta" inputmode="numeric" placeholder="4242 4242 4242 4242" maxlength="19" autocomplete="off">
+            <span class="msg">Número no válido. Usa la tarjeta de prueba.</span>
+          </label>
+          <div class="fila">
+            <label class="campo" id="c-vence">
+              <span>Vencimiento</span>
+              <input type="text" name="vence" inputmode="numeric" placeholder="MM/AA" maxlength="5" autocomplete="off">
+              <span class="msg">Fecha no válida o vencida.</span>
+            </label>
+            <label class="campo" id="c-cvv">
+              <span>CVV</span>
+              <input type="text" name="cvv" inputmode="numeric" placeholder="123" maxlength="4" autocomplete="off">
+              <span class="msg">3 o 4 dígitos.</span>
+            </label>
+          </div>
+          <button type="button" class="btn suave chico" id="usar-prueba">Usar tarjeta de prueba</button>
+        </form>
+
+        <aside class="caja resumen">
+          <h2>Tu pedido</h2>
+          <div id="resumen-lineas"></div>
+          <div class="separador" style="margin:14px 0"></div>
+          <div class="fila-total"><span>Total</span><b id="resumen-total">$0</b></div>
+          <button class="btn caramelo ancho" id="pagar" form="form-pago">Pagar y obtener turno</button>
+          <p class="seguro"><span data-icono="candado"></span> Pago simulado · sin cargos reales</p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Vista: turno -->
+    <section id="vista-turno" class="vista-app vista oculto" aria-live="polite"></section>
+
+    <!-- Vista: mis turnos -->
+    <section id="vista-mis-turnos" class="vista-app vista oculto">
+      <button class="volver" data-ir="menu"><span data-icono="atras"></span> Volver al menú</button>
+      <div class="seccion-titulo"><h2>Mis turnos</h2><span>guardados en este dispositivo</span></div>
+      <div class="lista-turnos" id="lista-turnos"></div>
+    </section>
+
+    <footer class="pie">
+      <span>Cafetería ITSU · Prototipo del Sistema de Gestión de Turnos</span>
+      <span>Personal: <a href="barista.html">Barista</a> · <a href="pantalla.html">Pantalla de turnos</a> · <a href="admin.html">Admin</a></span>
+    </footer>
+  </main>
+
+  <!-- Hoja de producto -->
+  <div class="velo" id="velo-producto">
+    <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="prod-nombre" id="hoja-producto"></div>
+  </div>
+
+  <!-- Carrito -->
+  <div class="velo lateral" id="velo-carrito">
+    <aside class="panel" role="dialog" aria-modal="true" aria-labelledby="titulo-carrito">
+      <div class="panel-cabeza">
+        <h2 id="titulo-carrito">Tu pedido</h2>
+        <button class="btn-icono" data-cerrar aria-label="Cerrar" data-icono="cerrar"></button>
+      </div>
+      <div class="panel-cuerpo" id="carrito-lineas"></div>
+      <div class="panel-pie" id="carrito-pie">
+        <div class="fila-total"><span>Total</span><b id="carrito-total">$0</b></div>
+        <button class="btn primario ancho" id="ir-pago">Continuar al pago <span data-icono="flecha"></span></button>
+      </div>
+    </aside>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/alumno.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Turnos · Cafetería ITSU</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="tv" style="background-image:url('img/ambiente/cafeteria.jpg')">
+    <header class="tv-cabeza">
+      <span class="marca-logo" data-icono="taza"></span>
+      <div>
+        <h1>Cafetería ITSU</h1>
+        <p id="tv-sub">Turnos de hoy</p>
+      </div>
+      <div class="tv-reloj" id="reloj"></div>
+      <div class="tv-controles">
+        <button class="btn-icono" id="voz" title="Anunciar turnos en voz alta"></button>
+        <button class="btn-icono" id="completa" title="Pantalla completa" data-icono="pantalla"></button>
+        <a class="btn-icono" href="barista.html" title="Ir a la barra" data-icono="atras"></a>
+      </div>
+    </header>
+
+    <main class="tv-cuerpo">
+      <section class="tv-col">
+        <h2>Preparando</h2>
+        <div class="tv-turnos" id="preparando"></div>
+      </section>
+      <section class="tv-col listos" aria-live="polite">
+        <h2>Listo · pasa a recoger</h2>
+        <div class="tv-turnos" id="listos"></div>
+      </section>
+    </main>
+
+    <footer class="tv-pie">
+      <span>Pide desde tu celular y evita la fila · <b id="url"></b></span>
+      <span id="espera"></span>
+    </footer>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/pantalla.js"></script>
+</body>
+</html>

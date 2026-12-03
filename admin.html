@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin · Cafetería ITSU</title>
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="pagina-personal">
+  <header class="barra">
+    <a class="marca" href="index.html">
+      <span class="marca-logo" data-icono="taza"></span>
+      <span><b>Administración</b><small>Cafetería ITSU</small></span>
+    </a>
+    <nav class="nav-personal" aria-label="Personal">
+      <a href="index.html">Alumno</a>
+      <a href="barista.html">Barista</a>
+      <a href="pantalla.html">Pantalla</a>
+      <a href="admin.html" class="activo" aria-current="page">Admin</a>
+    </nav>
+  </header>
+
+  <main class="contenedor">
+    <div class="pestanas" role="tablist">
+      <button role="tab" data-tab="menu" class="activo">Menú</button>
+      <button role="tab" data-tab="ajustes">Ajustes</button>
+      <button role="tab" data-tab="resumen">Resumen del día</button>
+    </div>
+
+    <!-- Menú -->
+    <section data-panel="menu">
+      <div class="cabeza-lista">
+        <h2>Productos</h2>
+        <select id="filtro-cat" style="width:auto"></select>
+        <button class="btn primario chico" id="nuevo"><span data-icono="mas"></span> Nuevo producto</button>
+      </div>
+      <div class="admin-lista" id="lista"></div>
+    </section>
+
+    <!-- Ajustes -->
+    <section data-panel="ajustes" class="oculto">
+      <div class="ajustes-rejilla">
+        <div class="caja">
+          <h2>Servicio</h2>
+          <p>Cuando la cafetería está cerrada, los alumnos ven el menú pero no pueden pagar.</p>
+          <label class="interruptor"><input type="checkbox" id="abierto"><span class="riel"></span><span>Recibir pedidos</span></label>
+          <div class="separador"></div>
+          <label class="campo">
+            <span>Minutos promedio por pedido</span>
+            <input type="number" id="minutos" min="1" max="30" step="1">
+          </label>
+          <p style="margin:0">Se usa para calcular la espera que ve el alumno.</p>
+        </div>
+        <div class="caja">
+          <h2>Datos de demostración</h2>
+          <p>Útil para presentar el prototipo o para que QA pruebe con datos limpios.</p>
+          <div class="botones">
+            <button class="btn suave chico" id="ejemplos">Generar 6 pedidos de ejemplo</button>
+            <button class="btn suave chico" id="restablecer">Restablecer menú original</button>
+            <button class="btn peligro chico" id="borrar">Borrar todos los pedidos</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Resumen -->
+    <section data-panel="resumen" class="oculto">
+      <div class="metricas" id="metricas"></div>
+      <div class="ajustes-rejilla">
+        <div class="caja">
+          <h2>Lo más pedido hoy</h2>
+          <p>Piezas vendidas por producto (sin cancelados).</p>
+          <div class="barras" id="top"></div>
+        </div>
+        <div class="caja">
+          <h2>Pedidos por hora</h2>
+          <p>Para saber cuándo reforzar la barra.</p>
+          <div class="barras" id="por-hora"></div>
+        </div>
+      </div>
+    </section>
+    <div style="height:48px"></div>
+  </main>
+
+  <!-- Editor de producto -->
+  <div class="velo" id="velo-editor">
+    <form class="hoja" id="editor" role="dialog" aria-modal="true" aria-labelledby="editor-titulo" novalidate></form>
+  </div>
+
+  <script src="js/store.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>
